@@ -3,23 +3,34 @@ import { matchState } from './score.mjs';
 const $ = (id) => document.getElementById(id);
 const KEY = 'ping-pong';
 const DEFAULT_NAMES = ['Jucător 1', 'Jucător 2'];
-const state = { target: 11, firstServer: 0, names: ['', ''], points: [] };
+const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [] };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* fara date salvate */ }
+
+// Seturile se numara separat: schimbarea modului nu strica scorul meciului.
+const setsMode = () => state.target === 'sets';
+const history = () => (setsMode() ? state.sets : state.points);
+const current = () => matchState({ ...state, points: history() });
 
 const nameOf = (i) => state.names[i].trim() || DEFAULT_NAMES[i];
 
 function render() {
-  const { score, winner, server } = matchState(state);
+  const { score, winner, server } = current();
+  const sets = setsMode();
+  $('board').classList.toggle('sets', sets);
+  $('firstBox').hidden = sets;
+  $('undo').setAttribute('aria-label', sets ? 'Anulează ultimul set' : 'Anulează ultimul punct');
   for (const i of [0, 1]) {
     const half = $('half' + i);
     const serving = winner === null && server === i;
     half.classList.toggle('serving', serving);
     half.querySelector('.name').textContent = nameOf(i);
     half.querySelector('.points').textContent = score[i];
-    half.setAttribute('aria-label', `${nameOf(i)}: ${score[i]}${serving ? ', servește' : ''}. Adaugă un punct`);
+    const unit = score[i] === 1 ? 'set' : 'seturi';
+    half.querySelector('.unit').textContent = unit;
+    half.setAttribute('aria-label', `${nameOf(i)}: ${score[i]}${sets ? ' ' + unit : ''}${serving ? ', servește' : ''}. Adaugă un ${sets ? 'set' : 'punct'}`);
     $('first' + i).textContent = nameOf(i);
   }
-  $('undo').disabled = !state.points.length;
+  $('undo').disabled = !history().length;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* stocare indisponibila */ }
 
   if (winner !== null) {
@@ -30,11 +41,11 @@ function render() {
 }
 
 function addPoint(i) {
-  if (matchState(state).winner === null) state.points.push(i);
+  if (current().winner === null) history().push(i);
   render();
 }
-function undo() { state.points.pop(); render(); }
-function newMatch() { state.points = []; $('settings').close(); render(); }
+function undo() { history().pop(); render(); }
+function newMatch() { history().length = 0; $('settings').close(); render(); }
 
 $('half0').onclick = () => addPoint(0);
 $('half1').onclick = () => addPoint(1);
@@ -48,7 +59,7 @@ $('menu').onclick = () => {
   $('settings').showModal();
 };
 $('settings').onclose = render;
-document.querySelectorAll('[name=target]').forEach((r) => { r.onchange = () => { state.target = +r.value; render(); }; });
+document.querySelectorAll('[name=target]').forEach((r) => { r.onchange = () => { state.target = r.value === 'sets' ? 'sets' : +r.value; render(); }; });
 document.querySelectorAll('[name=first]').forEach((r) => { r.onchange = () => { state.firstServer = +r.value; render(); }; });
 for (const i of [0, 1]) $('name' + i).oninput = (e) => { state.names[i] = e.target.value; render(); };
 

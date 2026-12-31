@@ -5,3 +5,4 @@
 - Logo furnizat de utilizator: paleta-radar cu casti, turn de control, "Forehand to gain, spin to maintain".
 - PWA fara framework, offline, full screen; gazduire GitHub Pages (repo public).
 - Test: `node --test`, apoi browser portret + landscape.
+- Adaugat dupa feedback: mod "Doar seturi" (contor separat, fara limita) si landscape refacut.

@@ -23,6 +23,9 @@ test('castig la 21 cu diferenta de 2', () => {
   assert.equal(st(21, 20, 21).winner, null);
   assert.equal(st(20, 22, 21).winner, 1);
 });
+test('doar seturi: numara fara limita, castigator sau serviciu', () => {
+  assert.deepEqual(st(30, 2, 'sets'), { score: [30, 2], winner: null, server: null });
+});
 test('serviciul la 11: cate 2, apoi cate 1 de la 10-10', () => {
   assert.deepEqual([[0,0],[1,0],[1,1],[2,1],[2,2]].map(([a,b]) => st(a,b).server), [0,0,1,1,0]);
   assert.deepEqual([[10,9],[10,10],[11,10],[11,11]].map(([a,b]) => st(a,b).server), [1,0,1,0]);

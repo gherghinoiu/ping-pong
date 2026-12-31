@@ -16,8 +16,8 @@
 </head>
 <body>
 <main id="board">
-  <button class="half" id="half0" type="button"><span class="info"><span class="name"></span><span class="serve">Servește</span></span><span class="points">0</span></button>
-  <button class="half" id="half1" type="button"><span class="info"><span class="name"></span><span class="serve">Servește</span></span><span class="points">0</span></button>
+  <button class="half" id="half0" type="button"><span class="info"><span class="name"></span><span class="serve">Servește</span><span class="unit"></span></span><span class="points">0</span></button>
+  <button class="half" id="half1" type="button"><span class="info"><span class="name"></span><span class="serve">Servește</span><span class="unit"></span></span><span class="points">0</span></button>
   <img id="logo" src="logo.png" alt="Forehand to gain, spin to maintain">
   <button class="ctl" id="undo" type="button" aria-label="Anulează ultimul punct"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
   <button class="ctl" id="menu" type="button" aria-label="Setări meci"><svg viewBox="0 0 24 24"><path d="M4 7h9m6 0h1M4 17h1m6 0h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
@@ -27,10 +27,11 @@
   <form method="dialog">
     <h1 id="settingsTitle">Setări meci</h1>
     <fieldset>
-      <legend>Meciul este până la</legend>
-      <div class="seg">
-        <label><input type="radio" name="target" value="11"><span>11 puncte</span></label>
-        <label><input type="radio" name="target" value="21"><span>21 puncte</span></label>
+      <legend>Ținem scorul</legend>
+      <div class="seg three">
+        <label><input type="radio" name="target" value="11"><span>Până la 11</span></label>
+        <label><input type="radio" name="target" value="21"><span>Până la 21</span></label>
+        <label><input type="radio" name="target" value="sets"><span>Doar seturi</span></label>
       </div>
     </fieldset>
     <fieldset>
@@ -40,7 +41,7 @@
         <input id="name1" maxlength="14" autocomplete="off" enterkeyhint="done" aria-label="Numele celui de-al doilea jucător">
       </div>
     </fieldset>
-    <fieldset>
+    <fieldset id="firstBox">
       <legend>Servește primul</legend>
       <div class="seg">
         <label><input type="radio" name="first" value="0"><span id="first0"></span></label>
@@ -48,17 +49,21 @@
       </div>
     </fieldset>
     <p id="iosHint" hidden>Pentru ecran complet pe iPhone: deschide pagina în Safari, apasă Partajare, apoi „Adaugă pe ecranul principal”.</p>
+    <div class="actions">
     <button class="btn" id="fullscreen" type="button" hidden>Ecran complet</button>
     <button class="btn" id="reset" type="button">Meci nou</button>
     <button class="btn primary" type="submit">Înapoi la meci</button>
+    </div>
   </form>
 </dialog>
 
 <dialog id="win" aria-labelledby="winTitle">
   <h1 id="winTitle"></h1>
   <p id="winScore"></p>
+  <div class="actions">
   <button class="btn primary" id="again" type="button">Meci nou</button>
   <button class="btn" id="winUndo" type="button">Anulează ultimul punct</button>
+  </div>
 </dialog>
 <script type="module" src="app.mjs"></script>
 </body>

@@ -2,6 +2,7 @@
 export function matchState({ points, target, firstServer }) {
   const score = [0, 0];
   for (const p of points) score[p]++;
+  if (target === 'sets') return { score, winner: null, server: null }; // doar numaram seturile castigate
   const [a, b] = score;
   const winner = Math.max(a, b) >= target && Math.abs(a - b) >= 2 ? (a > b ? 0 : 1) : null;
 
