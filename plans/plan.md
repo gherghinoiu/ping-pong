@@ -6,3 +6,4 @@
 - PWA fara framework, offline, full screen; gazduire GitHub Pages (repo public).
 - Test: `node --test`, apoi browser portret + landscape.
 - Adaugat dupa feedback: mod "Doar seturi" (contor separat, fara limita) si landscape refacut.
+- Adaugat dupa feedback: culori per jucator (implicit rosu si verdele din logo), culori rapide din logo plus culoare libera.

@@ -3,7 +3,9 @@ import { matchState } from './score.mjs';
 const $ = (id) => document.getElementById(id);
 const KEY = 'ping-pong';
 const DEFAULT_NAMES = ['Jucător 1', 'Jucător 2'];
-const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [] };
+// Rosul initial, apoi culori din logo: verde radar, albastru, bleu, bleumarin, lemnul paletei.
+const PALETTE = [['Roșu', '#bd2630'], ['Verde', '#7ede66'], ['Albastru', '#1272c6'], ['Bleu', '#7ecaff'], ['Bleumarin', '#061e4e'], ['Lemn', '#d9964f']];
+const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]] };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* fara date salvate */ }
 
 // Seturile se numara separat: schimbarea modului nu strica scorul meciului.
@@ -12,6 +14,40 @@ const history = () => (setsMode() ? state.sets : state.points);
 const current = () => matchState({ ...state, points: history() });
 
 const nameOf = (i) => state.names[i].trim() || DEFAULT_NAMES[i];
+
+// Cifre albe sau inchise, dupa cum se citesc mai bine pe culoarea aleasa.
+function inkFor(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#12161d' : '#ffffff';
+}
+
+// O culoare folosita deja de celalalt jucator se schimba intre cei doi.
+function setColor(i, color) {
+  if (state.colors[1 - i] === color) state.colors[1 - i] = state.colors[i];
+  state.colors[i] = color;
+  render();
+}
+
+for (const i of [0, 1]) {
+  const swatch = (label, input) => {
+    const el = document.createElement('label');
+    input.setAttribute('aria-label', label);
+    el.append(input, document.createElement('span'));
+    $('swatches' + i).append(el);
+    return el;
+  };
+  for (const [label, color] of PALETTE) {
+    const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'color' + i, value: color });
+    radio.onchange = () => setColor(i, color);
+    swatch(label, radio).style.setProperty('--c', color);
+  }
+  const picker = Object.assign(document.createElement('input'), { type: 'color', id: 'custom' + i });
+  picker.oninput = () => { state.colors[i] = picker.value; render(); };
+  swatch('Altă culoare', picker).className = 'custom';
+}
 
 function render() {
   const { score, winner, server } = current();
@@ -22,6 +58,14 @@ function render() {
   for (const i of [0, 1]) {
     const half = $('half' + i);
     const serving = winner === null && server === i;
+    const color = state.colors[i];
+    half.style.setProperty('--bg', color);
+    half.style.setProperty('--fg', inkFor(color));
+    for (const r of document.getElementsByName('color' + i)) r.checked = r.value === color;
+    const custom = $('custom' + i);
+    custom.value = color;
+    custom.parentElement.classList.toggle('on', !PALETTE.some((p) => p[1] === color));
+    custom.parentElement.style.setProperty('--c', color);
     half.classList.toggle('serving', serving);
     half.querySelector('.name').textContent = nameOf(i);
     half.querySelector('.points').textContent = score[i];

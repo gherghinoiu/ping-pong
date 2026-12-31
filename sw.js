@@ -1,5 +1,5 @@
 // Raspunde din cache (merge offline) si actualizeaza in fundal pentru urmatoarea deschidere.
-const CACHE = 'ping-pong-v2';
+const CACHE = 'ping-pong-v3';
 const FILES = ['./', 'style.css', 'app.mjs', 'score.mjs', 'logo.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
