@@ -1,0 +1,7 @@
+# Plan: tabela de scor ping pong (aprobat 2026-12-31)
+
+- Ecran impartit in doua; atingerea unei jumatati adauga un punct. Undo, meci nou, nume, scor salvat local.
+- Meci pana la 11 (implicit) sau 21, diferenta de 2. Serviciu la 2 / 5 puncte, apoi la fiecare punct de la egalitate.
+- Logo furnizat de utilizator: paleta-radar cu casti, turn de control, "Forehand to gain, spin to maintain".
+- PWA fara framework, offline, full screen; gazduire GitHub Pages (repo public).
+- Test: `node --test`, apoi browser portret + landscape.
