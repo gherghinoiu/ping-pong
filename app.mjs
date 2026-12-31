@@ -5,7 +5,7 @@ const KEY = 'ping-pong';
 const DEFAULT_NAMES = ['Jucător 1', 'Jucător 2'];
 // Rosul initial, apoi culori din logo: verde radar, albastru, bleu, bleumarin, lemnul paletei.
 const PALETTE = [['Roșu', '#bd2630'], ['Verde', '#7ede66'], ['Albastru', '#1272c6'], ['Bleu', '#7ecaff'], ['Bleumarin', '#061e4e'], ['Lemn', '#d9964f']];
-const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]], sound: true };
+const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]], sound: true, clock: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* fara date salvate */ }
 
 // Seturile se numara separat: schimbarea modului nu strica scorul meciului.
@@ -75,6 +75,8 @@ function render() {
     $('first' + i).textContent = nameOf(i);
   }
   $('sound').textContent = `Sunet: ${state.sound ? 'pornit' : 'oprit'}`;
+  $('clockToggle').textContent = `Ora București: ${state.clock ? 'pornită' : 'oprită'}`;
+  $('clock').hidden = !state.clock;
   $('undo').disabled = !history().length;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* stocare indisponibila */ }
 
@@ -175,6 +177,14 @@ $('undo').onclick = $('winUndo').onclick = undo;
 $('reset').onclick = $('again').onclick = newMatch;
 
 $('sound').onclick = () => { state.sound = !state.sound; render(); };
+
+$('clockToggle').onclick = () => { state.clock = !state.clock; render(); };
+
+// Ora Bucurestiului, indiferent de fusul orar al telefonului.
+const bucharest = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const tick = () => { $('clock').textContent = bucharest.format(new Date()); };
+setInterval(tick, 1000);
+tick();
 
 $('menu').onclick = () => {
   document.querySelector(`[name=target][value="${state.target}"]`).checked = true;

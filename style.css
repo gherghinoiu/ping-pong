@@ -42,6 +42,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .ctl:focus-visible { outline-offset: 2px; }
 .ctl:disabled svg { opacity: .35; }
 .ctl svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Ceasul sta langa butonul de anulare, in afara cifrelor si a logo-ului. */
+#clock { position: absolute; left: 8px; top: calc(50% + 32px); padding: 1px 7px; border: 2px solid var(--white); border-radius: 99px; background: var(--ink); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 #undo { left: 8px; }
 #menu { right: 8px; }
 
@@ -57,6 +59,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   .points { margin-block: auto; font-size: min(78dvh, (50vw - var(--logo) / 2 - max(var(--sl), var(--sr)) - 24px) / 1.02); }
   .ctl { transform: translateX(-50%); }
   #undo { left: 50%; top: auto; bottom: 10px; }
+  #clock { left: calc(50% + 30px); top: auto; bottom: 20px; }
   #menu { left: 50%; right: auto; top: 10px; }
 }
 
@@ -85,6 +88,7 @@ legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 15px; }
 .swatches :focus-visible + span { outline: 3px solid var(--white); outline-offset: 4px; }
 #iosHint { color: var(--muted); font-size: 15px; margin-top: 14px; }
 .btn { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 2px solid var(--line); border-radius: 12px; background: none; font-weight: 600; }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; line-height: 1.2; }
 .btn.primary { background: var(--red); border-color: var(--red); }
 #winScore { font: 700 72px/1 var(--cond); margin-bottom: 16px; }
 
@@ -99,5 +103,6 @@ legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 15px; }
   .players legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .player + .player { margin-top: 0; }
   .actions { grid-column: 1 / -1; display: flex; gap: 8px; }
-  .btn { margin-top: 0; padding: 0 4px; }
+  .toggles { display: contents; }
+  .btn { margin-top: 0; padding: 0 4px; font-size: 15px; line-height: 1.2; }
 }

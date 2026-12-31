@@ -10,3 +10,4 @@
 - Adaugat dupa feedback: efect la punct (unde de radar, scantei, minge, cifra care sare).
 - Adaugat dupa feedback: sunet sintetizat la punct, cu buton pornit/oprit in setari.
 - Adaugat dupa feedback: actualizare automata a aplicatiei instalate, fara stergere si readaugare.
+- Adaugat dupa feedback: ora Bucurestiului pe tabela, cu buton pornit/oprit in setari.
