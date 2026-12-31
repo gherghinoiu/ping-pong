@@ -5,12 +5,13 @@ const KEY = 'ping-pong';
 const DEFAULT_NAMES = ['Jucător 1', 'Jucător 2'];
 // Rosul initial, apoi culori din logo: verde radar, albastru, bleu, bleumarin, lemnul paletei.
 const PALETTE = [['Roșu', '#bd2630'], ['Verde', '#7ede66'], ['Albastru', '#1272c6'], ['Bleu', '#7ecaff'], ['Bleumarin', '#061e4e'], ['Lemn', '#d9964f']];
-const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]], sound: true, clock: true };
+const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]], sound: true, clock: true, timer: true, times: { points: {}, sets: {} } };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* fara date salvate */ }
 
 // Seturile se numara separat: schimbarea modului nu strica scorul meciului.
 const setsMode = () => state.target === 'sets';
 const history = () => (setsMode() ? state.sets : state.points);
+const times = () => state.times[setsMode() ? 'sets' : 'points'];
 const current = () => matchState({ ...state, points: history() });
 
 const nameOf = (i) => state.names[i].trim() || DEFAULT_NAMES[i];
@@ -49,9 +50,26 @@ for (const i of [0, 1]) {
   swatch('Altă culoare', picker).className = 'custom';
 }
 
+// Durata meciului: m:ss, iar dupa o ora 1h05.
+function duration() {
+  const { start, end } = times();
+  const s = start ? Math.max(0, Math.floor(((end ?? Date.now()) - start) / 1000)) : 0;
+  const two = (n) => String(n).padStart(2, '0');
+  return s < 3600 ? `${Math.floor(s / 60)}:${two(s % 60)}` : `${Math.floor(s / 3600)}h${two(Math.floor(s / 60) % 60)}`;
+}
+
 function render() {
   const { score, winner, server } = current();
   const sets = setsMode();
+  // Cronometrul se opreste la victorie si continua daca punctul decisiv e anulat.
+  const time = times();
+  if (winner === null) delete time.end;
+  else if (time.start) time.end ??= Date.now();
+  $('timer').hidden = !state.timer;
+  $('timer').disabled = !!time.start;
+  $('timer').textContent = duration();
+  $('timer').setAttribute('aria-label', time.start ? 'Durata meciului' : 'Pornește timerul');
+  $('timerToggle').textContent = `Timer meci: ${state.timer ? 'pornit' : 'oprit'}`;
   $('board').classList.toggle('sets', sets);
   $('firstBox').hidden = sets;
   $('undo').setAttribute('aria-label', sets ? 'Anulează ultimul set' : 'Anulează ultimul punct');
@@ -83,6 +101,8 @@ function render() {
   if (winner !== null) {
     $('winTitle').textContent = `${nameOf(winner)} a câștigat!`;
     $('winScore').textContent = `${score[0]} – ${score[1]}`;
+    $('winTime').textContent = `Durata meciului: ${duration()}`;
+    $('winTime').hidden = !state.timer || !time.start;
     if (!$('win').open && !$('settings').open) $('win').showModal();
   } else if ($('win').open) $('win').close();
 }
@@ -163,13 +183,14 @@ function playPoint(i) {
 function addPoint(i, event) {
   if (current().winner === null) {
     history().push(i);
+    times().start ??= Date.now();
     celebrate(i, event);
     playPoint(i);
   }
   render();
 }
 function undo() { history().pop(); render(); }
-function newMatch() { history().length = 0; $('settings').close(); render(); }
+function newMatch() { history().length = 0; state.times[setsMode() ? 'sets' : 'points'] = {}; $('settings').close(); render(); }
 
 $('half0').onclick = (e) => addPoint(0, e);
 $('half1').onclick = (e) => addPoint(1, e);
@@ -178,12 +199,14 @@ $('reset').onclick = $('again').onclick = newMatch;
 
 $('sound').onclick = () => { state.sound = !state.sound; render(); };
 
+$('timerToggle').onclick = () => { state.timer = !state.timer; render(); };
+$('timer').onclick = () => { times().start = Date.now(); render(); };
 $('clockToggle').onclick = () => { state.clock = !state.clock; render(); };
 
 // Ora Bucurestiului, indiferent de fusul orar al telefonului.
 const bucharest = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const tick = () => { $('clock').textContent = bucharest.format(new Date()); };
-setInterval(tick, 1000);
+const tick = () => { $('clock').textContent = bucharest.format(new Date()); $('timer').textContent = duration(); };
+setInterval(tick, 250);
 tick();
 
 $('menu').onclick = () => {

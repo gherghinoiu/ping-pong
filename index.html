@@ -22,6 +22,7 @@
   <button class="ctl" id="undo" type="button" aria-label="Anulează ultimul punct"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3"/></svg></button>
   <button class="ctl" id="menu" type="button" aria-label="Setări meci"><svg viewBox="0 0 24 24"><path d="M4 7h9m6 0h1M4 17h1m6 0h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
   <time id="clock" aria-label="Ora București"></time>
+  <button id="timer" type="button"></button>
 </main>
 
 <dialog id="settings" aria-labelledby="settingsTitle">
@@ -58,6 +59,7 @@
     <div class="toggles">
       <button class="btn" id="sound" type="button"></button>
       <button class="btn" id="clockToggle" type="button"></button>
+      <button class="btn" id="timerToggle" type="button"></button>
     </div>
     <button class="btn" id="reset" type="button">Meci nou</button>
     <button class="btn primary" type="submit">Înapoi la meci</button>
@@ -69,6 +71,7 @@
 <dialog id="win" aria-labelledby="winTitle">
   <h1 id="winTitle"></h1>
   <p id="winScore"></p>
+  <p id="winTime"></p>
   <div class="actions">
   <button class="btn primary" id="again" type="button">Meci nou</button>
   <button class="btn" id="winUndo" type="button">Anulează ultimul punct</button>

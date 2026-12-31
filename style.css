@@ -42,8 +42,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .ctl:focus-visible { outline-offset: 2px; }
 .ctl:disabled svg { opacity: .35; }
 .ctl svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-/* Ceasul sta langa butonul de anulare, in afara cifrelor si a logo-ului. */
-#clock { position: absolute; left: 8px; top: calc(50% + 32px); padding: 1px 7px; border: 2px solid var(--white); border-radius: 99px; background: var(--ink); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* Ceasul si cronometrul stau simetric langa butoane, in afara cifrelor si a logo-ului. */
+#clock, #timer { position: absolute; top: calc(50% + 32px); padding: 1px 7px; border: 2px solid var(--white); border-radius: 99px; background: var(--ink); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+#clock { left: 8px; }
+#timer { right: 8px; line-height: 1.4; }
+/* Inainte de start e buton (cu triunghi si zona de atingere marita); apoi atingerile trec la punctaj. */
+#timer:enabled { pointer-events: auto; }
+#timer:enabled::before { content: ""; display: inline-block; margin-right: 5px; border: solid transparent; border-width: 5px 0 5px 8px; border-left-color: currentColor; }
+#timer:enabled::after { content: ""; position: absolute; inset: -6px -8px -12px; }
+#timer:disabled { color: var(--white); }
 #undo { left: 8px; }
 #menu { right: 8px; }
 
@@ -60,6 +67,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   .ctl { transform: translateX(-50%); }
   #undo { left: 50%; top: auto; bottom: 10px; }
   #clock { left: calc(50% + 30px); top: auto; bottom: 20px; }
+  #timer { right: calc(50% + 30px); top: auto; bottom: 20px; }
   #menu { left: 50%; right: auto; top: 10px; }
 }
 
@@ -88,7 +96,9 @@ legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 15px; }
 .swatches :focus-visible + span { outline: 3px solid var(--white); outline-offset: 4px; }
 #iosHint { color: var(--muted); font-size: 15px; margin-top: 14px; }
 .btn { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 2px solid var(--line); border-radius: 12px; background: none; font-weight: 600; }
-.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; line-height: 1.2; }
+.toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; line-height: 1.2; }
+.toggles .btn { padding: 0 2px; font-size: 14px; }
+#winTime { margin: -8px 0 14px; color: var(--muted); }
 .btn.primary { background: var(--red); border-color: var(--red); }
 #winScore { font: 700 72px/1 var(--cond); margin-bottom: 16px; }
 
