@@ -5,7 +5,7 @@ const KEY = 'ping-pong';
 const DEFAULT_NAMES = ['Jucător 1', 'Jucător 2'];
 // Rosul initial, apoi culori din logo: verde radar, albastru, bleu, bleumarin, lemnul paletei.
 const PALETTE = [['Roșu', '#bd2630'], ['Verde', '#7ede66'], ['Albastru', '#1272c6'], ['Bleu', '#7ecaff'], ['Bleumarin', '#061e4e'], ['Lemn', '#d9964f']];
-const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]] };
+const state = { target: 11, firstServer: 0, names: ['', ''], points: [], sets: [], colors: [PALETTE[0][1], PALETTE[1][1]], sound: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* fara date salvate */ }
 
 // Seturile se numara separat: schimbarea modului nu strica scorul meciului.
@@ -74,6 +74,7 @@ function render() {
     half.setAttribute('aria-label', `${nameOf(i)}: ${score[i]}${sets ? ' ' + unit : ''}${serving ? ', servește' : ''}. Adaugă un ${sets ? 'set' : 'punct'}`);
     $('first' + i).textContent = nameOf(i);
   }
+  $('sound').textContent = `Sunet: ${state.sound ? 'pornit' : 'oprit'}`;
   $('undo').disabled = !history().length;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* stocare indisponibila */ }
 
@@ -131,10 +132,37 @@ function celebrate(i, event) {
   Promise.allSettled(all).then(() => layer.remove());
 }
 
+// Sunet sintetizat, sincron cu mingea: paleta la atingere, apoi masa si un ping de radar la cifra.
+let audio;
+function playPoint(i) {
+  if (!state.sound) return;
+  audio ??= new AudioContext();
+  // Browserul porneste sunetul doar dupa o atingere si il poate suspenda in fundal.
+  if (audio.state !== 'running') audio.resume().catch(() => {});
+  const tone = (delay, freq, volume, length) => {
+    const t = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.frequency.setValueAtTime(freq * 1.5, t);
+    osc.frequency.exponentialRampToValueAtTime(freq, t + 0.012);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(volume, t + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t);
+    osc.stop(t + length);
+  };
+  const pitch = i ? 1.12 : 1; // fiecare parte se recunoaste dupa ureche
+  tone(0, 950 * pitch, 0.6, 0.07);
+  tone(0.43, 1350 * pitch, 0.6, 0.06);
+  tone(0.43, 1760 * pitch, 0.15, 0.5);
+}
+
 function addPoint(i, event) {
   if (current().winner === null) {
     history().push(i);
     celebrate(i, event);
+    playPoint(i);
   }
   render();
 }
@@ -145,6 +173,8 @@ $('half0').onclick = (e) => addPoint(0, e);
 $('half1').onclick = (e) => addPoint(1, e);
 $('undo').onclick = $('winUndo').onclick = undo;
 $('reset').onclick = $('again').onclick = newMatch;
+
+$('sound').onclick = () => { state.sound = !state.sound; render(); };
 
 $('menu').onclick = () => {
   document.querySelector(`[name=target][value="${state.target}"]`).checked = true;

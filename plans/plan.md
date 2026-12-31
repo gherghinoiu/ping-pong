@@ -8,3 +8,4 @@
 - Adaugat dupa feedback: mod "Doar seturi" (contor separat, fara limita) si landscape refacut.
 - Adaugat dupa feedback: culori per jucator (implicit rosu si verdele din logo), culori rapide din logo plus culoare libera.
 - Adaugat dupa feedback: efect la punct (unde de radar, scantei, minge, cifra care sare).
+- Adaugat dupa feedback: sunet sintetizat la punct, cu buton pornit/oprit in setari.

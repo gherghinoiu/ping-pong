@@ -99,5 +99,5 @@ legend { padding: 0; margin-bottom: 6px; color: var(--muted); font-size: 15px; }
   .players legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .player + .player { margin-top: 0; }
   .actions { grid-column: 1 / -1; display: flex; gap: 8px; }
-  .btn { margin-top: 0; }
+  .btn { margin-top: 0; padding: 0 4px; }
 }
