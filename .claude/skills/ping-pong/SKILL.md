@@ -6,6 +6,7 @@ description: Cum e construita si publicata aplicatia de scor ping pong. Folosest
 - `score.mjs`: regulile (castigator, serviciu), deduse din lista de puncte; testate cu `node --test`.
 - `app.mjs`: interfata si salvarea in localStorage; `points` si `sets` sunt istorice separate. `sw.js`: cache offline; un fisier nou servit se adauga in `FILES`, iar la fiecare publicare creste versiunea `CACHE`.
 - Culorile rapide sunt in `PALETTE` din `app.mjs`; culoarea cifrelor (alb sau inchis) se alege automat dupa contrast.
+- Efectul de punct este `celebrate` din `app.mjs` (Web Animations) si `.fx` din `style.css`; e oprit la "reduce motion".
 - Se foloseste mai ales in landscape: verifica tabela, setarile si fereastra de victorie la 800x296 si 844x390 (cu notch).
 - `logo.png` si iconitele se genereaza din `tools/logo-original.jpg` cu `python tools/images.py` (Pillow).
 - Publicare: push pe `main` > GitHub Pages. Telefoanele vad versiunea noua la a doua deschidere.

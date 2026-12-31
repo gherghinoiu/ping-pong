@@ -84,15 +84,65 @@ function render() {
   } else if ($('win').open) $('win').close();
 }
 
-function addPoint(i) {
-  if (current().winner === null) history().push(i);
+// Efectul de punct: unde de radar si scantei din locul atins, mingea zboara spre cifra, cifra sare.
+function celebrate(i, event) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  navigator.vibrate?.(30);
+  const half = $('half' + i);
+  const digits = half.querySelector('.points');
+  const box = half.getBoundingClientRect();
+  const d = digits.getBoundingClientRect();
+  const target = { x: d.left + d.width / 2 - box.left, y: d.top + d.height / 2 - box.top };
+  // La tastatura nu exista loc atins, deci efectul porneste din cifra.
+  const from = event.detail ? { x: event.clientX - box.left, y: event.clientY - box.top } : target;
+
+  const layer = document.createElement('span');
+  layer.className = 'fx';
+  half.append(layer);
+  const at = (p, scale = 1) => `translate(${p.x}px, ${p.y}px) scale(${scale})`;
+  const add = (cls, frames, options) => {
+    const el = document.createElement('i');
+    el.className = cls;
+    layer.append(el);
+    return el.animate(frames, { fill: 'both', easing: 'ease-out', ...options }).finished;
+  };
+
+  const all = [add('flash', [{ opacity: 0.45 }, { opacity: 0 }], { duration: 450 })];
+  for (const delay of [0, 130, 260]) {
+    all.push(add('ring', [{ transform: at(from, 0.1), opacity: 0.9 }, { transform: at(from, 3.4), opacity: 0 }], { duration: 750, delay }));
+  }
+  for (let n = 0; n < 12; n++) {
+    const angle = (n / 12) * 2 * Math.PI;
+    const reach = 80 + Math.random() * 70;
+    const to = { x: from.x + Math.cos(angle) * reach, y: from.y + Math.sin(angle) * reach };
+    all.push(add('spark', [{ transform: at(from), opacity: 1 }, { transform: at(to, 0.2), opacity: 0 }], { duration: 600 }));
+  }
+  const top = { x: (from.x + target.x) / 2, y: Math.min(from.y, target.y) - 50 };
+  all.push(add('ball', [
+    { transform: at(from, 0.7), opacity: 1 },
+    { transform: at(top, 1.5), opacity: 1, offset: 0.5 },
+    { transform: at(target, 0.8), opacity: 1, offset: 0.9 },
+    { transform: at(target, 2.2), opacity: 0 },
+  ], { duration: 480, easing: 'linear' }));
+  digits.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.22) rotate(-4deg)' }, { transform: 'scale(.94) rotate(2deg)' }, { transform: 'scale(1)' }],
+    { duration: 480, delay: 120, easing: 'ease-out' },
+  );
+  Promise.allSettled(all).then(() => layer.remove());
+}
+
+function addPoint(i, event) {
+  if (current().winner === null) {
+    history().push(i);
+    celebrate(i, event);
+  }
   render();
 }
 function undo() { history().pop(); render(); }
 function newMatch() { history().length = 0; $('settings').close(); render(); }
 
-$('half0').onclick = () => addPoint(0);
-$('half1').onclick = () => addPoint(1);
+$('half0').onclick = (e) => addPoint(0, e);
+$('half1').onclick = (e) => addPoint(1, e);
 $('undo').onclick = $('winUndo').onclick = undo;
 $('reset').onclick = $('again').onclick = newMatch;
 

@@ -15,7 +15,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 /* Portret: jumatati sus/jos. Logo-ul sta pe linia fileului, sub atingeri. */
 #board { position: relative; height: 100dvh; display: grid; grid-template: 1fr 1fr / 1fr; }
 @media (display-mode: standalone), (display-mode: fullscreen) { #board { height: 100vh; } }
-.half { background: var(--bg); color: var(--fg); min-width: 0; min-height: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; }
+.half { position: relative; background: var(--bg); color: var(--fg); min-width: 0; min-height: 0; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; }
 #half0 { border-bottom: 2px solid var(--white); padding: calc(var(--st) + 6px) 16px calc(var(--logo) / 2); }
 #half1 { border-top: 2px solid var(--white); padding: calc(var(--logo) / 2) 16px calc(var(--sb) + 6px); flex-direction: column-reverse; }
 .half:focus-visible { outline-color: currentColor; }
@@ -27,6 +27,15 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .unit { flex: none; display: none; border: 2px solid currentColor; border-radius: 99px; padding: 1px 11px; font-size: 14px; font-weight: 700; }
 .sets .unit { display: block; }
 .points { font: 700 min(25vh, 52vw)/.86 var(--cond); font-variant-numeric: tabular-nums; }
+
+/* Efectul de punct ramane in jumatatea lui; cifrele stau deasupra. */
+.info, .points { position: relative; z-index: 1; }
+.fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fx i { position: absolute; left: 0; top: 0; }
+.fx .flash { inset: 0; background: var(--fg); }
+.fx .ring { width: 120px; height: 120px; margin: -60px; border: 4px solid var(--fg); border-radius: 50%; }
+.fx .spark { width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--fg); }
+.fx .ball { width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffb627 45%, #e08a00); }
 
 #logo { position: absolute; left: 50%; top: 50%; width: var(--logo); height: var(--logo); transform: translate(-50%, -50%); pointer-events: none; }
 .ctl { position: absolute; top: 50%; width: 48px; height: 48px; transform: translateY(-50%); border-radius: 50%; border: 2px solid var(--white); background: var(--ink); display: grid; place-items: center; }
