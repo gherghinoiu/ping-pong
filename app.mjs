@@ -212,5 +212,16 @@ document.addEventListener('visibilitychange', keepAwake);
 document.addEventListener('click', keepAwake);
 keepAwake();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// Actualizare automata: iPhone tine aplicatia deschisa in fundal zile intregi, deci cautam versiunea
+// noua la fiecare revenire in ea si reincarcam cand s-a instalat (scorul e deja salvat).
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker;
+  let updating = !!sw.controller; // la prima instalare nu e nimic de reincarcat
+  sw.addEventListener('controllerchange', () => { if (updating) location.reload(); updating = true; });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  });
+}
 render();
